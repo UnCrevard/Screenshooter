@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "My Extension",
-  "version": "0.1.0",
-  "description": "Empty cross-browser extension starter.",
+  "version": "0.2.0",
+  "description": "Click the toolbar icon to pick and capture any element on the page.",
   "browser_specific_settings": {
     "gecko": {
       "id": "my-extension@example.com",
@@ -10,18 +10,10 @@
     }
   },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "My Extension"
+    "default_title": "Capture an element"
   },
   "background": {
     "scripts": ["background.js"]
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"]
-    }
-  ],
-  "permissions": ["storage"],
-  "host_permissions": ["<all_urls>"]
+  "permissions": ["activeTab", "scripting"]
 }
