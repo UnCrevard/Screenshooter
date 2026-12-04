@@ -128,8 +128,8 @@
   style = document.createElement("style");
   style.textContent = `
     #element-picker-overlay { position: fixed; inset: 0; z-index: 2147483646; cursor: crosshair; background: rgba(0, 0, 0, 0.08); }
-    #element-picker-box { position: fixed; z-index: 2147483647; border: 2px solid #4285f4; background: rgba(66, 133, 244, 0.15); pointer-events: none; box-sizing: border-box; display: none; }
-    #element-picker-label { position: fixed; z-index: 2147483647; font: 12px system-ui, sans-serif; background: #4285f4; color: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; white-space: nowrap; }
+    #element-picker-box { position: fixed; z-index: 2147483647; border: 2px solid #ff3b30; background: rgba(255, 59, 48, 0.15); pointer-events: none; box-sizing: border-box; display: none; }
+    #element-picker-label { position: fixed; z-index: 2147483647; font: 12px system-ui, sans-serif; background: #ff3b30; color: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; white-space: nowrap; }
   `;
   overlay = document.createElement("div");
   overlay.id = "element-picker-overlay";
