@@ -4,8 +4,11 @@
 
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-  let overlay, box, label, hint, actions, btnCopy, btnSave, btnCancel, style;
+  const api = globalThis.browser ?? globalThis.chrome;
+
+  let overlay, box, label, hint, actions, btnCopy, btnSave, btnImage, btnCancel, style;
   let current = null;
+  let foundImage = null;
   let locked = false;
   let selected = false;
 
@@ -14,6 +17,27 @@
     const el = document.elementFromPoint(x, y);
     overlay.style.display = "";
     return el;
+  }
+
+  function findImageAt(x, y) {
+    const blockers = [overlay, actions];
+    const prev = blockers.map((el) => el.style.display);
+    blockers.forEach((el) => (el.style.display = "none"));
+    const stack = document.elementsFromPoint(x, y);
+    blockers.forEach((el, i) => (el.style.display = prev[i]));
+
+    for (const el of stack) {
+      if (el.tagName === "IMG") {
+        const url = el.currentSrc || el.src;
+        if (url) return url;
+      }
+    }
+    for (const el of stack) {
+      const bg = getComputedStyle(el).backgroundImage;
+      const match = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+      if (match) return match[1];
+    }
+    return null;
   }
 
   function tagLabel(el) {
@@ -107,6 +131,8 @@
       return;
     }
     locked = true;
+    foundImage = findImageAt(e.clientX, e.clientY);
+    btnImage.style.display = foundImage ? "" : "none";
     highlight(el);
   }
 
@@ -161,6 +187,7 @@
     #element-picker-actions button { font: 12px system-ui, sans-serif; padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
     #element-picker-actions .copy { background: #ff3b30; color: #fff; }
     #element-picker-actions .save { background: #fff; color: #111; }
+    #element-picker-actions .image { background: #1a73e8; color: #fff; }
     #element-picker-actions .cancel { background: #6b7280; color: #fff; }
     #element-picker-hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; font: 12px system-ui, sans-serif; background: rgba(30, 30, 30, 0.9); color: #fff; padding: 6px 12px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
   `;
@@ -172,7 +199,7 @@
   label.id = "element-picker-label";
   hint = document.createElement("div");
   hint.id = "element-picker-hint";
-  hint.textContent = "Click: select · Copy / Save / Cancel · ↑↓←→: adjust · Enter: save · Esc: cancel";
+  hint.textContent = "Click: select · Copy / Save / Image / Cancel · ↑↓←→: adjust · Enter: save · Esc: cancel";
   actions = document.createElement("div");
   actions.id = "element-picker-actions";
   btnCopy = document.createElement("button");
@@ -181,10 +208,14 @@
   btnSave = document.createElement("button");
   btnSave.className = "save";
   btnSave.textContent = "Save";
+  btnImage = document.createElement("button");
+  btnImage.className = "image";
+  btnImage.textContent = "Image";
   btnCancel = document.createElement("button");
   btnCancel.className = "cancel";
   btnCancel.textContent = "Cancel";
-  actions.append(btnCopy, btnSave, btnCancel);
+  actions.append(btnCopy, btnSave, btnImage, btnCancel);
+  btnImage.style.display = "none";
   document.documentElement.append(style, overlay, box, label, hint, actions);
   box.style.display = "none";
   label.style.display = "none";
@@ -200,6 +231,20 @@
   btnCancel.addEventListener("click", (e) => {
     e.stopPropagation();
     stop();
+  });
+  btnImage.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!foundImage) return;
+    try {
+      const res = await api.runtime.sendMessage({
+        type: "element-picker:download-image",
+        url: foundImage,
+      });
+      window.__pickerToast?.(res?.error ? "Image download failed" : "Image downloaded");
+      if (res?.error) console.warn("[my-extension] image download failed:", res.error);
+    } catch (err) {
+      console.error("[my-extension] image download failed:", err);
+    }
   });
 
   window.addEventListener("mousemove", onMouseMove, true);

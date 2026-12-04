@@ -13,7 +13,34 @@ api.action.onClicked.addListener(async (tab) => {
   }
 });
 
+function safeImageFilename(url) {
+  try {
+    const u = new URL(url);
+    const base = decodeURIComponent(u.pathname.split("/").pop() || "").replace(/[^\w.\-]+/g, "_");
+    if (base && /\.[a-z0-9]{2,5}$/i.test(base)) return base;
+    if (base) return base + ".jpg";
+  } catch {
+    // data: and blob: URLs have no path — use a generated name
+  }
+  return `image-${Date.now()}.jpg`;
+}
+
+async function downloadImage(url) {
+  await api.downloads.download({
+    url,
+    filename: safeImageFilename(url),
+    saveAs: false,
+  });
+  return { ok: true };
+}
+
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === "element-picker:download-image") {
+    downloadImage(msg.url)
+      .then(sendResponse)
+      .catch((err) => sendResponse({ error: String(err?.message ?? err) }));
+    return true;
+  }
   if (msg?.type !== "element-picker:capture" || !sender.tab) return;
 
   api.tabs
