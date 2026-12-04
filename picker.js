@@ -6,6 +6,7 @@
 
   let overlay, box, label, hint, actions, btnCopy, btnSave, style;
   let current = null;
+  let locked = false;
   let selected = false;
 
   function elementAt(x, y) {
@@ -50,7 +51,11 @@
     label.style.top = labelAbove ? `${rect.top - 22}px` : `${rect.bottom + 4}px`;
     label.style.left = `${clamp(rect.left, 0, window.innerWidth - 140)}px`;
 
-    positionToolbar(rect, labelAbove);
+    if (locked) {
+      positionToolbar(rect, labelAbove);
+    } else {
+      actions.style.display = "none";
+    }
   }
 
   function hideHighlight() {
@@ -60,6 +65,7 @@
   }
 
   function onMouseMove(e) {
+    if (locked) return;
     if (e.target?.closest?.("#element-picker-actions")) return;
     const el = elementAt(e.clientX, e.clientY);
     if (el) highlight(el);
@@ -85,7 +91,8 @@
       stop();
       return;
     }
-    select(el, "download");
+    locked = true;
+    highlight(el);
   }
 
   function onKey(e) {
@@ -107,6 +114,7 @@
     else if (e.key === "ArrowRight") next = current.nextElementSibling;
     if (next) {
       e.preventDefault();
+      locked = true;
       highlight(next);
     }
   }
@@ -148,7 +156,7 @@
   label.id = "element-picker-label";
   hint = document.createElement("div");
   hint.id = "element-picker-hint";
-  hint.textContent = "Click / Enter: save · Buttons: copy or save · ↑↓←→: adjust · Esc: cancel";
+  hint.textContent = "Click: select · Buttons: copy / save · ↑↓←→: adjust · Enter: save · Esc: cancel";
   actions = document.createElement("div");
   actions.id = "element-picker-actions";
   btnCopy = document.createElement("button");
