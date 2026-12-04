@@ -4,7 +4,7 @@
 
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-  let overlay, box, label, hint, style;
+  let overlay, box, label, hint, actions, btnCopy, btnSave, style;
   let current = null;
   let selected = false;
 
@@ -24,6 +24,17 @@
     return `${name}${id}${cls}`.slice(0, 60);
   }
 
+  function positionToolbar(rect, labelAbove) {
+    const th = 34;
+    let top = labelAbove ? rect.bottom + 8 : rect.bottom + 28;
+    if (top + th > window.innerHeight - 8) top = rect.top - th - 8;
+    if (top < 8) top = rect.bottom + 8;
+    const left = clamp(rect.left + rect.width / 2, 80, window.innerWidth - 80);
+    actions.style.left = `${left}px`;
+    actions.style.top = `${top}px`;
+    actions.style.display = "flex";
+  }
+
   function highlight(el) {
     current = el;
     const rect = el.getBoundingClientRect();
@@ -33,19 +44,23 @@
     box.style.width = `${rect.width}px`;
     box.style.height = `${rect.height}px`;
 
+    const labelAbove = rect.top > 26;
     label.style.display = "block";
     label.textContent = tagLabel(el);
-    const labelAbove = rect.top > 26;
     label.style.top = labelAbove ? `${rect.top - 22}px` : `${rect.bottom + 4}px`;
     label.style.left = `${clamp(rect.left, 0, window.innerWidth - 140)}px`;
+
+    positionToolbar(rect, labelAbove);
   }
 
   function hideHighlight() {
     box.style.display = "none";
     label.style.display = "none";
+    actions.style.display = "none";
   }
 
   function onMouseMove(e) {
+    if (e.target?.closest?.("#element-picker-actions")) return;
     const el = elementAt(e.clientX, e.clientY);
     if (el) highlight(el);
   }
@@ -62,6 +77,7 @@
   }
 
   function onClick(e) {
+    if (e.target?.closest?.("#element-picker-actions")) return;
     e.preventDefault();
     e.stopPropagation();
     const el = elementAt(e.clientX, e.clientY);
@@ -69,7 +85,7 @@
       stop();
       return;
     }
-    select(el, e.shiftKey ? "copy" : "download");
+    select(el, "download");
   }
 
   function onKey(e) {
@@ -108,6 +124,7 @@
     box?.remove();
     label?.remove();
     hint?.remove();
+    actions?.remove();
     style?.remove();
     if (!selected) window.__elementPicker = undefined;
   }
@@ -117,6 +134,10 @@
     #element-picker-overlay { position: fixed; inset: 0; z-index: 2147483646; cursor: crosshair; background: rgba(0, 0, 0, 0.08); }
     #element-picker-box { position: fixed; z-index: 2147483647; border: 2px solid #ff3b30; background: rgba(255, 59, 48, 0.15); pointer-events: none; box-sizing: border-box; }
     #element-picker-label { position: fixed; z-index: 2147483647; font: 12px system-ui, sans-serif; background: #ff3b30; color: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; white-space: nowrap; }
+    #element-picker-actions { position: fixed; z-index: 2147483647; display: none; gap: 6px; transform: translateX(-50%); }
+    #element-picker-actions button { font: 12px system-ui, sans-serif; padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+    #element-picker-actions .copy { background: #ff3b30; color: #fff; }
+    #element-picker-actions .save { background: #fff; color: #111; }
     #element-picker-hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; font: 12px system-ui, sans-serif; background: rgba(30, 30, 30, 0.9); color: #fff; padding: 6px 12px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
   `;
   overlay = document.createElement("div");
@@ -127,15 +148,28 @@
   label.id = "element-picker-label";
   hint = document.createElement("div");
   hint.id = "element-picker-hint";
-  hint.textContent = "Click: save · Shift+Click: copy · ↑↓←→: adjust · Enter: capture · Esc: cancel";
-  document.documentElement.append(style, overlay, box, label, hint);
+  hint.textContent = "Click / Enter: save · Buttons: copy or save · ↑↓←→: adjust · Esc: cancel";
+  actions = document.createElement("div");
+  actions.id = "element-picker-actions";
+  btnCopy = document.createElement("button");
+  btnCopy.className = "copy";
+  btnCopy.textContent = "Copy";
+  btnSave = document.createElement("button");
+  btnSave.className = "save";
+  btnSave.textContent = "Save";
+  actions.append(btnCopy, btnSave);
+  document.documentElement.append(style, overlay, box, label, hint, actions);
   box.style.display = "none";
   label.style.display = "none";
 
-  const start = window.__lastRightClick
-    ? elementAt(window.__lastRightClick.x, window.__lastRightClick.y)
-    : null;
-  if (start) highlight(start);
+  btnCopy.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (current) select(current, "copy");
+  });
+  btnSave.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (current) select(current, "download");
+  });
 
   window.addEventListener("mousemove", onMouseMove, true);
   window.addEventListener("click", onClick, true);

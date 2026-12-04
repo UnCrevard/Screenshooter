@@ -8,10 +8,9 @@ Manifest V3, compatible Chrome and Firefox.
 **Picker mode** — click the extension icon in the toolbar:
 
 - Hover the page: elements are highlighted in red with their tag/selector in a label
-- `Click`: download a PNG of the element (`AAAA-MM-JJ_HH-MM-SS-mmm.png`)
-- `Shift+Click`: copy the PNG to the clipboard instead
+- Two buttons under the selection: **Copy** (clipboard) and **Save** (download `AAAA-MM-JJ_HH-MM-SS-mmm.png`)
+- `Click`: download · `Enter`: capture the current selection · `Shift+Enter`: copy it
 - `↑` parent · `↓` first child · `←`/`→` previous/next sibling: adjust the selection with the keyboard
-- `Enter`: capture the current selection · `Shift+Enter`: copy it
 - `Escape`: cancel
 
 **Context menu** — right-click any element → "Capture this element": the picker opens
