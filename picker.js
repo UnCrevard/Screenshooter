@@ -26,14 +26,29 @@
   }
 
   function positionToolbar(rect, labelAbove) {
-    const th = 34;
-    let top = labelAbove ? rect.bottom + 8 : rect.bottom + 28;
-    if (top + th > window.innerHeight - 8) top = rect.top - th - 8;
-    if (top < 8) top = rect.bottom + 8;
-    const left = clamp(rect.left + rect.width / 2, 80, window.innerWidth - 80);
+    actions.style.display = "flex";
+    actions.style.visibility = "hidden";
+
+    const m = 8;
+    const tw = actions.offsetWidth;
+    const th = actions.offsetHeight;
+
+    let top = labelAbove ? rect.bottom + m : rect.bottom + 28;
+    if (top + th > window.innerHeight - m) top = rect.top - th - m;
+    top = clamp(top, m, window.innerHeight - th - m);
+
+    let left;
+    if (window.innerWidth < tw + 2 * m) {
+      left = m;
+      actions.style.transform = "none";
+    } else {
+      left = clamp(rect.left + rect.width / 2, tw / 2 + m, window.innerWidth - tw / 2 - m);
+      actions.style.transform = "translateX(-50%)";
+    }
+
     actions.style.left = `${left}px`;
     actions.style.top = `${top}px`;
-    actions.style.display = "flex";
+    actions.style.visibility = "";
   }
 
   function highlight(el) {
