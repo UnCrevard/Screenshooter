@@ -22,13 +22,13 @@
       return;
     }
     const rect = el.getBoundingClientRect();
-    box.style.display = "";
+    box.style.display = "block";
     box.style.left = `${rect.left}px`;
     box.style.top = `${rect.top}px`;
     box.style.width = `${rect.width}px`;
     box.style.height = `${rect.height}px`;
 
-    label.style.display = "";
+    label.style.display = "block";
     label.textContent = tagLabel(el);
     const labelAbove = rect.top > 22;
     label.style.top = labelAbove ? `${rect.top - 20}px` : `${rect.bottom + 4}px`;
@@ -128,8 +128,8 @@
   style = document.createElement("style");
   style.textContent = `
     #element-picker-overlay { position: fixed; inset: 0; z-index: 2147483646; cursor: crosshair; background: rgba(0, 0, 0, 0.08); }
-    #element-picker-box { position: fixed; z-index: 2147483647; border: 2px solid #ff3b30; background: rgba(255, 59, 48, 0.15); pointer-events: none; box-sizing: border-box; display: none; }
-    #element-picker-label { position: fixed; z-index: 2147483647; font: 12px system-ui, sans-serif; background: #ff3b30; color: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; white-space: nowrap; }
+    #element-picker-box { position: fixed; z-index: 2147483647; border: 2px solid #ff3b30; background: rgba(255, 59, 48, 0.15); pointer-events: none; box-sizing: border-box; }
+    #element-picker-label { position: fixed; z-index: 2147483647; font: 12px system-ui, sans-serif; background: #ff3b30; color: #fff; padding: 2px 6px; border-radius: 4px; pointer-events: none; white-space: nowrap; }
   `;
   overlay = document.createElement("div");
   overlay.id = "element-picker-overlay";
@@ -138,6 +138,8 @@
   label = document.createElement("div");
   label.id = "element-picker-label";
   document.documentElement.append(style, overlay, box, label);
+  box.style.display = "none";
+  label.style.display = "none";
 
   window.addEventListener("mousemove", onMouseMove, true);
   window.addEventListener("click", onClick, true);
