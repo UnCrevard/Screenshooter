@@ -30,6 +30,9 @@ Only the part of the element visible in the current viewport is captured
 
 ## Files
 
+The `.js` files at the root are **minified** (that is what Chrome loads). The
+readable sources live in `src/` and are minified on every change.
+
 | File | Role |
 | --- | --- |
 | `manifest.json` | Chrome manifest (MV3, background service worker) |
@@ -37,6 +40,7 @@ Only the part of the element visible in the current viewport is captured
 | `capture.js` | Shared capture logic: crop, download, clipboard (injected on demand) |
 | `picker.js` | Interactive picker UI (injected on icon click) |
 | `recorder.js` | Passive content script: remembers right-click position for the context menu |
+| `src/` | Readable sources, minified into the root `.js` files |
 | `icons/` | Toolbar icons (crop frame + red capture dot) |
 
 Permissions: `activeTab` (screenshot of the tab you clicked the icon on), `scripting`
@@ -54,5 +58,5 @@ same-origin policy).
 ## Package as ZIP
 
 ```sh
-zip -r extension.zip . -x README.md ".*"
+zip -r extension.zip . -x README.md ".*" -x "src/*"
 ```
