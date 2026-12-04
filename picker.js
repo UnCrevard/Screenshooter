@@ -6,9 +6,10 @@
 
   const api = globalThis.browser ?? globalThis.chrome;
 
-  let overlay, box, label, hint, actions, btnCopy, btnSave, btnImage, btnCancel, style;
+  let overlay, box, label, hint, actions, btnCopy, btnSave, btnImage, btnVideo, btnCancel, style;
   let current = null;
   let foundImage = null;
+  let foundVideo = null;
   let locked = false;
   let selected = false;
 
@@ -46,6 +47,44 @@
       if (c.value > best.value) best = c;
     }
     return new URL(best.url, location.href).href;
+  }
+
+  function videoUrl(video) {
+    return (
+      video.currentSrc ||
+      video.src ||
+      video.querySelector("source[src]")?.src ||
+      null
+    );
+  }
+
+  function findMediaAt(x, y) {
+    const blockers = [overlay, actions];
+    const prev = blockers.map((el) => el.style.display);
+    blockers.forEach((el) => (el.style.display = "none"));
+    const stack = document.elementsFromPoint(x, y);
+    blockers.forEach((el, i) => (el.style.display = prev[i]));
+
+    const media = { image: null, video: null };
+    for (const el of stack) {
+      if (!media.image && el.tagName === "IMG") {
+        media.image = bestImageUrl(el);
+      }
+      if (!media.video && el.tagName === "VIDEO") {
+        media.video = videoUrl(el);
+      }
+    }
+    if (!media.image) {
+      for (const el of stack) {
+        const bg = getComputedStyle(el).backgroundImage;
+        const match = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+        if (match) {
+          media.image = match[1];
+          break;
+        }
+      }
+    }
+    return media;
   }
 
   function findImageAt(x, y) {
@@ -160,8 +199,11 @@
       return;
     }
     locked = true;
-    foundImage = findImageAt(e.clientX, e.clientY);
+    const media = findMediaAt(e.clientX, e.clientY);
+    foundImage = media.image;
+    foundVideo = media.video;
     btnImage.style.display = foundImage ? "" : "none";
+    btnVideo.style.display = foundVideo ? "" : "none";
     highlight(el);
   }
 
@@ -217,6 +259,7 @@
     #element-picker-actions .copy { background: #ff3b30; color: #fff; }
     #element-picker-actions .save { background: #fff; color: #111; }
     #element-picker-actions .image { background: #1a73e8; color: #fff; }
+    #element-picker-actions .video { background: #34a853; color: #fff; }
     #element-picker-actions .cancel { background: #6b7280; color: #fff; }
     #element-picker-hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; font: 12px system-ui, sans-serif; background: rgba(30, 30, 30, 0.9); color: #fff; padding: 6px 12px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
   `;
@@ -228,7 +271,7 @@
   label.id = "element-picker-label";
   hint = document.createElement("div");
   hint.id = "element-picker-hint";
-  hint.textContent = "Click: select · Copy / Save / Image / Cancel · ↑↓←→: adjust · Enter: save · Esc: cancel";
+  hint.textContent = "Click: select · Copy / Save / Image / Video / Cancel · ↑↓←→: adjust · Enter: save · Esc: cancel";
   actions = document.createElement("div");
   actions.id = "element-picker-actions";
   btnCopy = document.createElement("button");
@@ -240,11 +283,15 @@
   btnImage = document.createElement("button");
   btnImage.className = "image";
   btnImage.textContent = "Image";
+  btnVideo = document.createElement("button");
+  btnVideo.className = "video";
+  btnVideo.textContent = "Video";
   btnCancel = document.createElement("button");
   btnCancel.className = "cancel";
   btnCancel.textContent = "Cancel";
-  actions.append(btnCopy, btnSave, btnImage, btnCancel);
+  actions.append(btnCopy, btnSave, btnImage, btnVideo, btnCancel);
   btnImage.style.display = "none";
+  btnVideo.style.display = "none";
   document.documentElement.append(style, overlay, box, label, hint, actions);
   box.style.display = "none";
   label.style.display = "none";
@@ -261,20 +308,27 @@
     e.stopPropagation();
     stop();
   });
-  btnImage.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    if (!foundImage) return;
+  async function downloadMedia(url, kind) {
     stop();
     try {
       const res = await api.runtime.sendMessage({
-        type: "element-picker:download-image",
-        url: foundImage,
+        type: "element-picker:download-media",
+        url,
       });
-      window.__pickerToast?.(res?.error ? "Image download failed" : "Image downloaded");
-      if (res?.error) console.warn("[my-extension] image download failed:", res.error);
+      window.__pickerToast?.(res?.error ? `${kind} download failed` : `${kind} downloaded`);
+      if (res?.error) console.warn(`[my-extension] ${kind} download failed:`, res.error);
     } catch (err) {
-      console.error("[my-extension] image download failed:", err);
+      console.error(`[my-extension] ${kind} download failed:`, err);
     }
+  }
+
+  btnImage.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (foundImage) downloadMedia(foundImage, "Image");
+  });
+  btnVideo.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (foundVideo) downloadMedia(foundVideo, "Video");
   });
 
   window.addEventListener("mousemove", onMouseMove, true);

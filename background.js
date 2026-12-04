@@ -25,7 +25,7 @@ function safeImageFilename(url) {
   return `image-${Date.now()}.jpg`;
 }
 
-async function downloadImage(url) {
+async function downloadMedia(url) {
   await api.downloads.download({
     url,
     filename: safeImageFilename(url),
@@ -35,8 +35,8 @@ async function downloadImage(url) {
 }
 
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.type === "element-picker:download-image") {
-    downloadImage(msg.url)
+  if (msg?.type === "element-picker:download-media") {
+    downloadMedia(msg.url)
       .then(sendResponse)
       .catch((err) => sendResponse({ error: String(err?.message ?? err) }));
     return true;

@@ -15,6 +15,9 @@ Chrome (Manifest V3).
     site hides it behind an overlay — the picker inspects the whole element stack at
     the click point, `<img>` tags and CSS `background-image`s). Full resolution,
     not a screenshot. Hidden when there is no image.
+  - **Video**: same idea for `<video>` elements — downloads the selected source file.
+    Note: streaming videos (HLS `.m3u8` / DASH `.mpd`) only download the playlist
+    manifest, not the video itself.
   - **Cancel**: dismiss the picker without capturing
 - `↑` parent · `↓` first child · `←`/`→` previous/next sibling: adjust the locked selection
 - `Enter`: download the capture · `Shift+Enter`: copy it · `Escape`: cancel
@@ -30,7 +33,7 @@ Only the part of the element visible in the current viewport is captured
 | File | Role |
 | --- | --- |
 | `manifest.json` | Chrome manifest (MV3, background service worker) |
-| `background.js` | Icon click, context menu, visible-tab capture, image downloads |
+| `background.js` | Icon click, context menu, visible-tab capture, media downloads |
 | `capture.js` | Shared capture logic: crop, download, clipboard (injected on demand) |
 | `picker.js` | Interactive picker UI (injected on icon click) |
 | `recorder.js` | Passive content script: remembers right-click position for the context menu |
