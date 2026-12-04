@@ -78,7 +78,13 @@
 
   window.__pickerToast = toast;
 
+  const nextPaint = () =>
+    new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+
   window.__captureElement = async function captureElement(rect, action = "download") {
+    await nextPaint();
     const dataUrl = await captureTab(rect);
     if (action === "copy") {
       try {
