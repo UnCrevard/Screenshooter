@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "My Extension",
+  "version": "0.1.0",
+  "description": "Empty cross-browser extension starter.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "my-extension@example.com",
+      "strict_min_version": "109.0"
+    }
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "My Extension"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"]
+}
