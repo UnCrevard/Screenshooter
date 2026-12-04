@@ -75,6 +75,8 @@
     toast("Copied to clipboard");
   }
 
+  window.__pickerToast = toast;
+
   window.__captureElement = async function captureElement(rect, action = "download") {
     const dataUrl = await captureTab(rect);
     if (action === "copy") {

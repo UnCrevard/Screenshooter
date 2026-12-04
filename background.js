@@ -41,7 +41,7 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     await api.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["capture.js"],
+      files: ["capture.js", "recorder.js"],
     });
     await api.tabs.sendMessage(tab.id, {
       type: "capture-element-at",
