@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "My Extension",
+  "name": "Screenshooter",
   "version": "0.7.2",
   "description": "Pick any element on the page and capture it: click the icon or use the right-click menu.",
   "icons": {
