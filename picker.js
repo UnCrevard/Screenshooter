@@ -103,6 +103,13 @@
     }
   }
 
+  function timestampName() {
+    const d = new Date();
+    const p = (n, w = 2) => String(n).padStart(w, "0");
+    return `element-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` +
+      `_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}-${p(d.getMilliseconds(), 3)}.png`;
+  }
+
   async function downloadCrop(dataUrl, rect) {
     const img = new Image();
     img.src = dataUrl;
@@ -121,7 +128,7 @@
 
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = `element-${Date.now()}.png`;
+    a.download = timestampName();
     a.click();
   }
 
