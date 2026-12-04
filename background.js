@@ -41,24 +41,8 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     await api.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["capture.js", "recorder.js"],
+      files: ["capture.js", "recorder.js", "picker.js"],
     });
-    const [injection] = await api.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: () => {
-        const last = window.__lastRightClick;
-        if (!last) {
-          window.__pickerToast?.("Right-click again to capture this element");
-          return { error: "no-position" };
-        }
-        const el = document.elementFromPoint(last.x, last.y);
-        if (!el) return { error: "no-element" };
-        return window.__captureElement(el.getBoundingClientRect(), "download");
-      },
-    });
-    if (injection?.result?.error) {
-      console.warn("[my-extension] context-menu capture:", injection.result.error);
-    }
   } catch (err) {
     console.error("[my-extension] context-menu capture failed:", err);
   }

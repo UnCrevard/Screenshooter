@@ -132,6 +132,11 @@
   box.style.display = "none";
   label.style.display = "none";
 
+  const start = window.__lastRightClick
+    ? elementAt(window.__lastRightClick.x, window.__lastRightClick.y)
+    : null;
+  if (start) highlight(start);
+
   window.addEventListener("mousemove", onMouseMove, true);
   window.addEventListener("click", onClick, true);
   window.addEventListener("keydown", onKey, true);

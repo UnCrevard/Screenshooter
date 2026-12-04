@@ -14,7 +14,8 @@ Manifest V3, compatible Chrome and Firefox.
 - `Enter`: capture the current selection · `Shift+Enter`: copy it
 - `Escape`: cancel
 
-**Context menu** — right-click any element → "Capture this element" (downloads the PNG directly).
+**Context menu** — right-click any element → "Capture this element": the picker opens
+pre-highlighted on that element (adjust with the arrow keys if needed, then click or Enter).
 
 Only the part of the element visible in the current viewport is captured
 (the browser only exposes a screenshot of the visible tab).
