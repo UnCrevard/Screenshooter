@@ -308,6 +308,15 @@
     e.stopPropagation();
     stop();
   });
+  function isStreamedVideo(url) {
+    if (url.startsWith("blob:") || url.startsWith("data:")) return true;
+    try {
+      return /\.(m3u8|mpd)(\?|#|$)/i.test(new URL(url).pathname);
+    } catch {
+      return false;
+    }
+  }
+
   async function downloadMedia(url, kind) {
     stop();
     try {
@@ -328,7 +337,12 @@
   });
   btnVideo.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (foundVideo) downloadMedia(foundVideo, "Video");
+    if (!foundVideo) return;
+    if (isStreamedVideo(foundVideo)) {
+      window.__pickerToast?.("Streamed video — use Save to screenshot it");
+      return;
+    }
+    downloadMedia(foundVideo, "Video");
   });
 
   window.addEventListener("mousemove", onMouseMove, true);
