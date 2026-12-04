@@ -53,9 +53,18 @@ clipboard access after the async capture.
 
 ## Load in Firefox
 
-1. Copy `manifest.firefox.json` over `manifest.json` (or rename before packing)
-2. Open `about:debugging#/runtime/this-firefox`
-3. Click **Load Temporary Add-on...** and select `manifest.json`
+Firefox does not accept the Chrome manifest (`background.service_worker` is
+disabled there), so the Firefox manifest must be swapped in first. The easiest way:
+
+```sh
+./build.sh          # creates dist/extension-firefox.zip and dist/extension-chrome.zip
+```
+
+then in Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on...**
+→ pick any file inside the extracted `extension-firefox.zip` (e.g. `manifest.json`).
+
+Or manually: copy `manifest.firefox.json` over `manifest.json`, then load the folder
+via **Load Temporary Add-on...**.
 
 ## Package as ZIP
 
