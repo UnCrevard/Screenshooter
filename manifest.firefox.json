@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "My Extension",
-  "version": "0.2.3",
-  "description": "Click the toolbar icon to pick and capture any element on the page.",
+  "version": "0.3.0",
+  "description": "Pick any element on the page and capture it: click the icon or use the right-click menu.",
   "browser_specific_settings": {
     "gecko": {
       "id": "my-extension@example.com",
@@ -15,5 +15,11 @@
   "background": {
     "scripts": ["background.js"]
   },
-  "permissions": ["activeTab", "scripting"]
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["recorder.js"]
+    }
+  ],
+  "permissions": ["activeTab", "scripting", "contextMenus"]
 }

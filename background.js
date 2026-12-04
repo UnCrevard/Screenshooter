@@ -6,7 +6,7 @@ api.action.onClicked.addListener(async (tab) => {
   try {
     await api.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["picker.js"],
+      files: ["capture.js", "picker.js"],
     });
   } catch (err) {
     console.error("[my-extension] failed to inject picker:", err);
@@ -22,4 +22,32 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     .catch((err) => sendResponse({ error: String(err?.message ?? err) }));
 
   return true;
+});
+
+const MENU_ID = "capture-element";
+
+function createContextMenu() {
+  api.contextMenus.create(
+    { id: MENU_ID, title: "Capture this element", contexts: ["all"] },
+    () => void api.runtime.lastError
+  );
+}
+
+api.runtime.onInstalled.addListener(createContextMenu);
+createContextMenu();
+
+api.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== MENU_ID || !tab?.id) return;
+  try {
+    await api.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ["capture.js"],
+    });
+    await api.tabs.sendMessage(tab.id, {
+      type: "capture-element-at",
+      action: "download",
+    });
+  } catch (err) {
+    console.error("[my-extension] context-menu capture failed:", err);
+  }
 });
