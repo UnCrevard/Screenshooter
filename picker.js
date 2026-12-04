@@ -19,6 +19,35 @@
     return el;
   }
 
+  function bestImageUrl(img) {
+    const candidates = [];
+    const collect = (srcset) => {
+      if (!srcset) return;
+      for (const part of srcset.split(",")) {
+        const entry = part.trim();
+        if (!entry) continue;
+        const [url, desc] = entry.split(/\s+/);
+        if (!url) continue;
+        const n = desc ? parseFloat(desc) : 1;
+        candidates.push({ url, value: Number.isNaN(n) ? 1 : n });
+      }
+    };
+
+    const picture = img.closest?.("picture");
+    if (picture) {
+      picture.querySelectorAll("source[srcset]").forEach((s) => collect(s.getAttribute("srcset")));
+    }
+    collect(img.getAttribute("srcset"));
+
+    if (!candidates.length) return img.currentSrc || img.src;
+
+    let best = candidates[0];
+    for (const c of candidates) {
+      if (c.value > best.value) best = c;
+    }
+    return new URL(best.url, location.href).href;
+  }
+
   function findImageAt(x, y) {
     const blockers = [overlay, actions];
     const prev = blockers.map((el) => el.style.display);
@@ -28,7 +57,7 @@
 
     for (const el of stack) {
       if (el.tagName === "IMG") {
-        const url = el.currentSrc || el.src;
+        const url = bestImageUrl(el);
         if (url) return url;
       }
     }
