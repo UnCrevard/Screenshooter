@@ -3,6 +3,7 @@
   if (window.__captureElement) return;
 
   const api = globalThis.browser ?? globalThis.chrome;
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
   function timestampName() {
     const d = new Date();
