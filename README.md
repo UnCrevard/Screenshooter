@@ -34,9 +34,12 @@ Only the part of the element visible in the current viewport is captured
 Firefox does not support MV3 service workers, so it uses a separate manifest with
 `background.scripts` (event page) and a `browser_specific_settings.gecko.id`.
 
+After a download, the confirmation toast shows an **Undo** button (5s): it deletes
+the downloaded file and removes it from the browser's download list.
+
 Permissions: `activeTab` (screenshot of the tab you clicked the icon on), `scripting`
-(inject on demand), `contextMenus` (right-click entry). `recorder.js` runs on every
-page but only remembers the last right-click coordinates — nothing else.
+(inject on demand), `contextMenus` (right-click entry), `downloads` (Undo button).
+`recorder.js` runs on every page but only remembers the last right-click coordinates — nothing else.
 
 Clipboard copy uses the async Clipboard API: it works on click in Chrome; on some
 Firefox versions the copy may fall back to a download if the browser refuses

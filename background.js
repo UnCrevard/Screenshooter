@@ -13,7 +13,30 @@ api.action.onClicked.addListener(async (tab) => {
   }
 });
 
+async function undoCapture(filename) {
+  const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const items = await api.downloads.search({
+    filenameRegex: escaped + "$",
+    orderBy: ["-startTime"],
+    limit: 5,
+  });
+  if (!items.length) return { error: "download not found" };
+  try {
+    await api.downloads.removeFile(items[0].id);
+  } catch (err) {
+    console.warn("[my-extension] undo: file already gone:", err);
+  }
+  await api.downloads.erase({ id: items[0].id });
+  return { undone: true };
+}
+
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === "element-picker:undo") {
+    undoCapture(msg.filename)
+      .then(sendResponse)
+      .catch((err) => sendResponse({ error: String(err?.message ?? err) }));
+    return true;
+  }
   if (msg?.type !== "element-picker:capture" || !sender.tab) return;
 
   api.tabs
