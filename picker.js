@@ -235,6 +235,7 @@
   btnImage.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!foundImage) return;
+    stop();
     try {
       const res = await api.runtime.sendMessage({
         type: "element-picker:download-image",
