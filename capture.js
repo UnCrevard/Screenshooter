@@ -12,31 +12,15 @@
       `_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}-${p(d.getMilliseconds(), 3)}.png`;
   }
 
-  function toast(text, action) {
+  function toast(text) {
     const t = document.createElement("div");
+    t.textContent = text;
     t.style.cssText =
       "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;" +
-      "display:flex;align-items:center;gap:10px;" +
       "background:#ff3b30;color:#fff;font:13px system-ui,sans-serif;padding:8px 14px;" +
       "border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.3);";
-    const label = document.createElement("span");
-    label.textContent = text;
-    t.append(label);
-    if (action) {
-      const b = document.createElement("button");
-      b.textContent = action.label;
-      b.style.cssText =
-        "font:12px system-ui,sans-serif;padding:3px 10px;border:none;border-radius:4px;" +
-        "cursor:pointer;background:#fff;color:#111;";
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        t.remove();
-        action.onClick();
-      });
-      t.append(b);
-    }
     document.documentElement.append(t);
-    setTimeout(() => t.remove(), action ? 5000 : 1400);
+    setTimeout(() => t.remove(), 1400);
   }
 
   async function cropCanvas(dataUrl, rect) {
@@ -77,23 +61,9 @@
     const canvas = await cropCanvas(dataUrl, rect);
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    const name = timestampName();
-    a.download = name;
+    a.download = timestampName();
     a.click();
-    toast("Screenshot saved", {
-      label: "Undo",
-      onClick: async () => {
-        try {
-          const res = await api.runtime.sendMessage({
-            type: "element-picker:undo",
-            filename: name,
-          });
-          toast(res?.undone ? "Capture undone" : (res?.error ?? "Undo failed"));
-        } catch {
-          toast("Undo failed");
-        }
-      },
-    });
+    toast("Screenshot saved");
   }
 
   async function copyToClipboard(dataUrl, rect) {

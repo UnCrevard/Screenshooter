@@ -4,7 +4,7 @@
 
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-  let overlay, box, label, hint, actions, btnCopy, btnSave, style;
+  let overlay, box, label, hint, actions, btnCopy, btnSave, btnCancel, style;
   let current = null;
   let locked = false;
   let selected = false;
@@ -146,6 +146,7 @@
     #element-picker-actions button { font: 12px system-ui, sans-serif; padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
     #element-picker-actions .copy { background: #ff3b30; color: #fff; }
     #element-picker-actions .save { background: #fff; color: #111; }
+    #element-picker-actions .cancel { background: #6b7280; color: #fff; }
     #element-picker-hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; font: 12px system-ui, sans-serif; background: rgba(30, 30, 30, 0.9); color: #fff; padding: 6px 12px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
   `;
   overlay = document.createElement("div");
@@ -156,7 +157,7 @@
   label.id = "element-picker-label";
   hint = document.createElement("div");
   hint.id = "element-picker-hint";
-  hint.textContent = "Click: select · Buttons: copy / save · ↑↓←→: adjust · Enter: save · Esc: cancel";
+  hint.textContent = "Click: select · Copy / Save / Cancel · ↑↓←→: adjust · Enter: save · Esc: cancel";
   actions = document.createElement("div");
   actions.id = "element-picker-actions";
   btnCopy = document.createElement("button");
@@ -165,7 +166,10 @@
   btnSave = document.createElement("button");
   btnSave.className = "save";
   btnSave.textContent = "Save";
-  actions.append(btnCopy, btnSave);
+  btnCancel = document.createElement("button");
+  btnCancel.className = "cancel";
+  btnCancel.textContent = "Cancel";
+  actions.append(btnCopy, btnSave, btnCancel);
   document.documentElement.append(style, overlay, box, label, hint, actions);
   box.style.display = "none";
   label.style.display = "none";
@@ -177,6 +181,10 @@
   btnSave.addEventListener("click", (e) => {
     e.stopPropagation();
     if (current) select(current, "download");
+  });
+  btnCancel.addEventListener("click", (e) => {
+    e.stopPropagation();
+    stop();
   });
 
   window.addEventListener("mousemove", onMouseMove, true);
