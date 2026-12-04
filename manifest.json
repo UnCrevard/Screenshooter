@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Extension",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Click the toolbar icon to pick and capture any element on the page.",
   "action": {
     "default_title": "Capture an element"
