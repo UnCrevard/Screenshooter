@@ -30,6 +30,7 @@ Only the part of the element visible in the current viewport is captured
 | `capture.js` | Shared capture logic: crop, download, clipboard (injected on demand) |
 | `picker.js` | Interactive picker UI (injected on icon click) |
 | `recorder.js` | Passive content script: remembers right-click position for the context menu |
+| `icons/` | Toolbar and store icons (crop frame + red capture dot) |
 
 Firefox does not support MV3 service workers, so it uses a separate manifest with
 `background.scripts` (event page) and a `browser_specific_settings.gecko.id`.

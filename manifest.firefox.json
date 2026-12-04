@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Extension",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Pick any element on the page and capture it: click the icon or use the right-click menu.",
   "browser_specific_settings": {
     "gecko": {
@@ -9,8 +9,18 @@
       "strict_min_version": "109.0"
     }
   },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
-    "default_title": "Capture an element"
+    "default_title": "Capture an element",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "background": {
     "scripts": ["background.js"]
