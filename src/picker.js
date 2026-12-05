@@ -29,8 +29,7 @@
         if (!entry) continue;
         const [url, desc] = entry.split(/\s+/);
         if (!url) continue;
-        const n = desc ? parseFloat(desc) : 1;
-        candidates.push({ url, value: Number.isNaN(n) ? 1 : n });
+        candidates.push({ url, desc: desc || "" });
       }
     };
 
@@ -42,9 +41,24 @@
 
     if (!candidates.length) return img.currentSrc || img.src;
 
+    const renderedWidth = img.clientWidth || img.width || 0;
+    const score = (c) => {
+      if (/^[\d.]+x$/i.test(c.desc)) return parseFloat(c.desc);
+      if (/^[\d.]+w$/i.test(c.desc)) {
+        const w = parseFloat(c.desc);
+        return renderedWidth > 0 ? w / renderedWidth : w / 1000;
+      }
+      return 1;
+    };
+
     let best = candidates[0];
+    let bestScore = score(best);
     for (const c of candidates) {
-      if (c.value > best.value) best = c;
+      const s = score(c);
+      if (s > bestScore) {
+        best = c;
+        bestScore = s;
+      }
     }
     return new URL(best.url, location.href).href;
   }
@@ -85,27 +99,6 @@
       }
     }
     return media;
-  }
-
-  function findImageAt(x, y) {
-    const blockers = [overlay, actions];
-    const prev = blockers.map((el) => el.style.display);
-    blockers.forEach((el) => (el.style.display = "none"));
-    const stack = document.elementsFromPoint(x, y);
-    blockers.forEach((el, i) => (el.style.display = prev[i]));
-
-    for (const el of stack) {
-      if (el.tagName === "IMG") {
-        const url = bestImageUrl(el);
-        if (url) return url;
-      }
-    }
-    for (const el of stack) {
-      const bg = getComputedStyle(el).backgroundImage;
-      const match = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
-      if (match) return match[1];
-    }
-    return null;
   }
 
   function tagLabel(el) {
@@ -185,7 +178,7 @@
     try {
       await window.__captureElement(rect, action);
     } catch (err) {
-      console.error("[my-extension] capture failed:", err);
+      console.error("[screenshooter] capture failed:", err);
     }
   }
 
@@ -325,15 +318,20 @@
         url,
       });
       window.__pickerToast?.(res?.error ? `${kind} download failed` : `${kind} downloaded`);
-      if (res?.error) console.warn(`[my-extension] ${kind} download failed:`, res.error);
+      if (res?.error) console.warn(`[screenshooter] ${kind} download failed:`, res.error);
     } catch (err) {
-      console.error(`[my-extension] ${kind} download failed:`, err);
+      console.error(`[screenshooter] ${kind} download failed:`, err);
     }
   }
 
   btnImage.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (foundImage) downloadMedia(foundImage, "Image");
+    if (!foundImage) return;
+    if (foundImage.startsWith("blob:")) {
+      window.__pickerToast?.("Embedded image — use Save to screenshot it");
+      return;
+    }
+    downloadMedia(foundImage, "Image");
   });
   btnVideo.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -351,4 +349,19 @@
   window.addEventListener("scroll", onScroll, true);
 
   window.__elementPicker = { stop };
+
+  const start = window.__lastRightClick;
+  window.__lastRightClick = undefined;
+  if (start) {
+    const el = elementAt(start.x, start.y);
+    if (el) {
+      locked = true;
+      const media = findMediaAt(start.x, start.y);
+      foundImage = media.image;
+      foundVideo = media.video;
+      btnImage.style.display = foundImage ? "" : "none";
+      btnVideo.style.display = foundVideo ? "" : "none";
+      highlight(el);
+    }
+  }
 })();

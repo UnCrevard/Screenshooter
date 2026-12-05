@@ -1,4 +1,4 @@
-# My Extension
+# Screenshooter
 
 Pick any element on the page and capture it as a PNG — or download the original image file behind it.
 Chrome (Manifest V3).

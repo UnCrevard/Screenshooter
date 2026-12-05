@@ -1,4 +1,4 @@
-// Background: service worker (Chrome) / event page (Firefox).
+// Background: service worker (Chrome MV3).
 const api = globalThis.browser ?? globalThis.chrome;
 
 api.action.onClicked.addListener(async (tab) => {
@@ -9,7 +9,7 @@ api.action.onClicked.addListener(async (tab) => {
       files: ["capture.js", "picker.js"],
     });
   } catch (err) {
-    console.error("[my-extension] failed to inject picker:", err);
+    console.error("[screenshooter] failed to inject picker:", err);
   }
 });
 
@@ -71,6 +71,6 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
       files: ["capture.js", "recorder.js", "picker.js"],
     });
   } catch (err) {
-    console.error("[my-extension] context-menu capture failed:", err);
+    console.error("[screenshooter] context-menu capture failed:", err);
   }
 });
