@@ -59,10 +59,13 @@
 
   async function download(dataUrl, rect) {
     const canvas = await cropCanvas(dataUrl, rect);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
+    a.href = url;
     a.download = timestampName();
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
     toast("Screenshot saved");
   }
 
@@ -91,7 +94,7 @@
         await copyToClipboard(dataUrl, rect);
         return "copied";
       } catch (err) {
-        console.warn("[my-extension] clipboard failed, falling back to download:", err);
+        console.warn("[screenshooter] clipboard failed, falling back to download:", err);
       }
     }
     await download(dataUrl, rect);
